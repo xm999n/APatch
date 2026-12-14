@@ -220,6 +220,7 @@ class WebUIActivity : ComponentActivity() {
         val density = resources.displayMetrics.density
         ViewCompat.setOnApplyWindowInsetsListener(container) { view, windowInsets ->
             val inset = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
             insets = Insets(
                 top = (inset.top / density).toInt(),
                 bottom = (inset.bottom / density).toInt(),
@@ -227,9 +228,9 @@ class WebUIActivity : ComponentActivity() {
                 right = (inset.right / density).toInt()
             )
             if (isInsetsEnabled) {
-                view.setPadding(0, 0, 0, 0)
+                view.setPadding(0, 0, 0, ime.bottom)
             } else {
-                view.setPadding(inset.left, inset.top, inset.right, inset.bottom)
+                view.setPadding(inset.left, inset.top, inset.right, maxOf(inset.bottom, ime.bottom))
             }
             insetsContinuation?.resumeWith(Result.success(Unit))
             insetsContinuation = null
